@@ -1,0 +1,12 @@
+/target
+build.log
+
+# Vendor binaries (not redistributable)
+*.exe
+
+# Local reverse-engineering scratch files
+orig_bundle.json
+applied.bin
+
+# Ad-hoc device scripts that write raw reports
+/examples

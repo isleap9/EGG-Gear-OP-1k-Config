@@ -1,0 +1,11 @@
+[package]
+name = "egg-gear-op1-config"
+version = "0.1.0"
+edition = "2021"
+default-run = "egg-gear-op1-config"
+
+[dependencies]
+anyhow = "1"
+eframe = { version = "0.28", default-features = true }
+egui = "0.28"
+hidapi = "2"
