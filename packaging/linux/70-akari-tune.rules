@@ -1,0 +1,3 @@
+# Akari Tune: let the logged-in user configure the Endgame Gear OP1 8K without root.
+# Install: sudo cp 70-akari-tune.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3367", ATTRS{idProduct}=="1964", TAG+="uaccess"
