@@ -1,7 +1,11 @@
-# Endgame Gear OP1 8K Configuration Tool (Rust rebuild)
+<p align="center"><img src="assets/AkariLogo-dark.png" width="120" alt="Akari logo"></p>
 
-Unofficial cross-platform Rust/egui port of `Endgame_Gear_OP1_8k_Configuration_Tool_V1.12.exe`,
-with a dark theme. Features match the original:
+# Akari Tune
+
+Configuration app for the **Endgame Gear OP1 8K**, for Windows and Linux. It is an unofficial,
+independent project and is not affiliated with Endgame Gear. It matches the behaviour of the
+vendor's `Endgame_Gear_OP1_8k_Configuration_Tool_V1.12.exe`, adds Akari branding and a dark theme,
+and shows an explanation for every option when you hover over it. Features:
 
 * **Info**: firmware version, software version, Factory Reset
 * **Basic Settings**: LOD (1mm/2mm), Angle Snapping, Ripple Control, 1–4 CPI levels,
@@ -13,9 +17,24 @@ with a dark theme. Features match the original:
   to mouse buttons, keyboard key + modifiers, CPI LOOP, FIXED CPI, media keys or DISABLE
 * **APPLY** is enabled only when settings differ from the mouse; hot-plug is detected.
 
+## Download
+
+Get the latest build from the [Releases](../../releases) page:
+
+* **Windows**: `akari-tune-windows-x64.zip`. Extract it and run `AkariTune.exe`; nothing to install.
+* **Linux**: `akari-tune-linux-x64.tar.gz`. Extract it, then run `sudo ./install.sh`. This
+  installs the app, a udev rule so it works without root, and a menu entry.
+
+## Build from source
+
 ```
 cargo run --release
 ```
+
+On Linux, first install `libudev-dev libxkbcommon-dev libgl1-mesa-dev libxcursor-dev libxrandr-dev
+libxi-dev libwayland-dev` (Debian/Ubuntu names).
+
+A release is published automatically when a `v*` tag is pushed (for example `git tag v0.1.0 && git push --tags`).
 
 ## Protocol (recovered from the V1.12 tool)
 
@@ -42,6 +61,16 @@ Button types: `00` mouse mask, `01` wheel (±1), `02` keyboard (code = modifier 
 p1 = HID usage), `20` consumer usage, `18` AL usage (p1 = high byte), `09 F1` CPI loop,
 `0C` fixed CPI (p1 = X, p2 = Y), `FF` disabled. Debounce `F1`/`F0` = SPDT GX Speed/Safe.
 
+Full notes (HID interfaces, UI rules, unsolicited reports, firmware updater):
+[docs/reverse-engineering.md](docs/reverse-engineering.md).
+
 ## Linux notes
 
-Needs read/write access to the hidraw device: add a udev rule for `3367:1964` or run as root.
+The app needs read/write access to the mouse's hidraw device. `install.sh` installs
+[`packaging/linux/70-akari-tune.rules`](packaging/linux/70-akari-tune.rules), which grants it to
+the logged-in user. To install the rule by hand:
+
+```
+sudo cp packaging/linux/70-akari-tune.rules /etc/udev/rules.d/
+sudo udevadm control --reload && sudo udevadm trigger
+```

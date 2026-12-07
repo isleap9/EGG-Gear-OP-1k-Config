@@ -6,7 +6,9 @@
 //! * Config report `0xA0`, 1041 bytes: `[0xA0, 0x11, 0 x14, data[1024]]` writes the
 //!   configuration; after command `0x12` it is read back with the same layout.
 //!
-//! The first 0x70 bytes of `data` hold every setting; the rest is preserved as-is.
+//! The first 0x70 bytes of `data` hold every setting. Bytes 1..5 and 0x70.. are never
+//! sent by the original; `data[0x0F..0x23]` (apparently per-stage LED colours) and
+//! `data[0]`, `data[7]`, `data[8]` are round-tripped without being edited.
 
 pub const VID: u16 = 0x3367;
 pub const PID: u16 = 0x1964;
@@ -305,10 +307,15 @@ impl ButtonAction {
 }
 
 /// Snaps a CPI value to the 50-step grid the original sliders use.
+/// Like the original (FUN_0040b7d0), only a remainder above 25 rounds up.
 pub fn snap_cpi(value: u32) -> u16 {
     let v = value.clamp(CPI_MIN as u32, CPI_MAX as u32);
-    let snapped = (v + CPI_STEP as u32 / 2) / CPI_STEP as u32 * CPI_STEP as u32;
-    snapped.clamp(CPI_MIN as u32, CPI_MAX as u32) as u16
+    let step = CPI_STEP as u32;
+    let mut snapped = v / step;
+    if v % step > step / 2 {
+        snapped += 1;
+    }
+    (snapped * step).clamp(CPI_MIN as u32, CPI_MAX as u32) as u16
 }
 
 /// The 1024-byte configuration block exchanged with report 0xA0.
@@ -533,11 +540,16 @@ pub fn command_report(cmd: u8) -> [u8; CMD_REPORT_LEN] {
 }
 
 /// Builds the 1041-byte write-config report.
+///
+/// The original (FUN_00404bd0 via FUN_00404d20) rebuilds the block from its settings
+/// struct: only `data[0]` and `data[5..0x70]` are sent, every other byte is zero.
 pub fn write_config_report(cfg: &Config) -> Vec<u8> {
     let mut buf = vec![0u8; CFG_REPORT_LEN];
     buf[0] = CFG_REPORT_ID;
     buf[1] = CMD_WRITE_CONFIG;
-    buf[CFG_HEADER_LEN..CFG_HEADER_LEN + CFG_DATA_LEN].copy_from_slice(cfg.data());
+    let data = &mut buf[CFG_HEADER_LEN..CFG_HEADER_LEN + CFG_DATA_LEN];
+    data[0] = cfg.data()[0];
+    data[5..SETTINGS_LEN].copy_from_slice(&cfg.data()[5..SETTINGS_LEN]);
     buf
 }
 
@@ -616,6 +628,24 @@ mod tests {
     }
 
     #[test]
+    fn write_report_sends_only_mapped_bytes() {
+        let mut data = [0xEEu8; CFG_DATA_LEN];
+        data[..SETTINGS_LEN].copy_from_slice(&device_snapshot().data()[..SETTINGS_LEN]);
+        let r = write_config_report(&Config::from_data(&data).unwrap());
+        let sent = &r[CFG_HEADER_LEN..];
+        assert_eq!(&sent[1..5], &[0; 4]);
+        assert!(sent[SETTINGS_LEN..].iter().all(|&b| b == 0));
+        assert_eq!(&sent[5..SETTINGS_LEN], &data[5..SETTINGS_LEN]);
+    }
+
+    #[test]
+    fn baseline_write_matches_capture() {
+        // baseline.bin is a write report; rebuilding it from its own data must be byte-identical.
+        let report = include_bytes!("../baseline.bin");
+        assert_eq!(write_config_report(&device_snapshot()), report.to_vec());
+    }
+
+    #[test]
     fn low_polling_rates_use_8khz_divisor() {
         let mut c = Config::default();
         for (rate, raw) in [(PollingRate::Hz500, 16), (PollingRate::Hz250, 32)] {
@@ -629,7 +659,8 @@ mod tests {
     fn snap_cpi_rounds_to_grid() {
         assert_eq!(snap_cpi(0), 50);
         assert_eq!(snap_cpi(1624), 1600);
-        assert_eq!(snap_cpi(1625), 1650);
+        assert_eq!(snap_cpi(1625), 1600);
+        assert_eq!(snap_cpi(1626), 1650);
         assert_eq!(snap_cpi(60000), 26000);
     }
 }

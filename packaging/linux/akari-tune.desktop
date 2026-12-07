@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Akari Tune
+Comment=Configure the Endgame Gear OP1 8K mouse
+Exec=akari-tune
+Icon=akari-tune
+Terminal=false
+Categories=Settings;HardwareSettings;
