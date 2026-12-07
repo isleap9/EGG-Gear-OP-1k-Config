@@ -73,6 +73,7 @@ jobs:
           cp assets/AkariLogo-dark.png "$d"/akari-tune.png
           chmod +x "$d"/install.sh "$d"/akari-tune
           tar czf "$d.tar.gz" "$d"
+          rm -rf "$d"
 
       - uses: actions/upload-artifact@v4
         with:
