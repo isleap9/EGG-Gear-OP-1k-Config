@@ -19,11 +19,29 @@ and shows an explanation for every option when you hover over it. Features:
 
 ## Download
 
-Get the latest build from the [Releases](../../releases) page:
+<p align="center">
+  <a href="https://github.com/isleap9/akari-tune/releases/latest/download/akari-tune-windows-x64-setup.exe"><img src="https://img.shields.io/badge/Download-Windows%20Installer-E81E2A?style=for-the-badge&logo=windows" alt="Download the Windows installer"></a>
+  <a href="https://github.com/isleap9/akari-tune/releases/latest/download/akari-tune-windows-x64.zip"><img src="https://img.shields.io/badge/Download-Windows%20Portable-3A3B40?style=for-the-badge&logo=windows" alt="Download the portable Windows zip"></a>
+  <a href="https://github.com/isleap9/akari-tune/releases/latest/download/akari-tune-linux-x64.tar.gz"><img src="https://img.shields.io/badge/Download-Linux-3A3B40?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux"></a>
+</p>
 
-* **Windows**: `akari-tune-windows-x64.zip`. Extract it and run `AkariTune.exe`; nothing to install.
-* **Linux**: `akari-tune-linux-x64.tar.gz`. Extract it, then run `sudo ./install.sh`. This
-  installs the app, a udev rule so it works without root, and a menu entry.
+### Windows
+
+* **Installer (recommended)**: run `akari-tune-windows-x64-setup.exe`. It installs for your
+  user only, so it needs no admin rights. It adds a Start Menu shortcut (and optionally a desktop
+  one) and shows up in *Settings → Apps* for uninstalling.
+* **Portable**: extract `akari-tune-windows-x64.zip` and run `AkariTune.exe`. Nothing is installed.
+
+> **"Windows protected your PC"?** Akari Tune isn't code-signed yet, so Windows SmartScreen
+> warns about new downloads. Click **More info**, then **Run anyway**. The app is open source and
+> every release is built by GitHub Actions directly from this repository.
+
+### Linux
+
+Extract `akari-tune-linux-x64.tar.gz`, then run `sudo ./install.sh` in that folder. It installs
+the app, a udev rule so it works without root, and a menu entry.
+
+All versions are on the [Releases](https://github.com/isleap9/akari-tune/releases) page.
 
 ## Build from source
 
